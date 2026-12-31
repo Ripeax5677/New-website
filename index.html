@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404notfound.dev — Developer · Discord · Automation</title>
+  <meta name="description" content="404notfound-dev.de — Websites, Discord-Bots, Backend und Automationen." />
+  <meta name="theme-color" content="#07070c" />
+  <meta property="og:title" content="404notfound.dev" />
+  <meta property="og:description" content="Websites, Discord-Bots, Backend und Automationen." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://404notfound-dev.de" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #07070c;
+      --bg-soft: #0e0e16;
+      --card: rgba(19, 19, 30, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f0f0f7;
+      --muted: #9696ae;
+      --accent: #8b5cf6;
+      --accent-2: #22d3ee;
+      --twitch: #9146ff;
+      --green: #3ddc84;
+      --radius: 18px;
+      --maxw: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    ::selection { background: var(--accent); color: #fff; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #08080e; }
+    ::-webkit-scrollbar-thumb { background: #2c2c3d; border-radius: 6px; border: 2px solid #08080e; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Background atmosphere */
+    .bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+    .bg-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    /* Weiche Verläufe statt teurem filter:blur() — deutlich günstiger für GPUs/CPU */
+    .blob { position: absolute; border-radius: 50%; }
+    .blob-1 { width: 900px; height: 900px; top: -380px; left: -340px; background: radial-gradient(circle, rgba(109,40,217,.7), rgba(109,40,217,0) 68%); }
+    .blob-2 { width: 800px; height: 800px; top: -120px; right: -360px; background: radial-gradient(circle, rgba(8,145,178,.55), rgba(8,145,178,0) 68%); }
+    .blob-3 { width: 1000px; height: 1000px; bottom: -560px; left: 24%; background: radial-gradient(circle, rgba(76,29,149,.45), rgba(76,29,149,0) 68%); }
+
+    /* Scroll progress */
+    #progress {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 12px var(--accent);
+      z-index: 100;
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 60;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      background: rgba(7, 7, 12, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+    .logo {
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.02rem;
+      letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px;
+    }
+    .logo .bracket { color: var(--accent); }
+    .logo .blink { width: 8px; height: 17px; background: var(--accent-2); display: inline-block; animation: blink 1.1s steps(2,start) infinite; border-radius: 2px; margin-left: 4px; }
+    @keyframes blink { to { opacity: 0; } }
+    .lite .blink, .lite .cursor, .lite .editor-cursor { animation-duration: 2s; }
+
+    .nav-links { display: flex; gap: 30px; align-items: center; }
+    .nav-links > a:not(.btn) { color: var(--muted); font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+    .nav-links > a:not(.btn):hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 11px 20px; border-radius: 11px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; border: 1px solid transparent; transition: transform .18s, box-shadow .22s, background .22s, border-color .22s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #6d28d9); color: #fff; box-shadow: 0 8px 28px -8px rgba(139,92,246,.7); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -8px rgba(139,92,246,.85); }
+    .btn-twitch { background: var(--twitch); color: #fff; box-shadow: 0 8px 28px -8px rgba(145,70,255,.8); }
+    .btn-twitch:hover { background: #a970ff; transform: translateY(-2px); box-shadow: 0 14px 36px -8px rgba(145,70,255,1); }
+    .btn-ghost { background: rgba(255,255,255,.03); border-color: var(--border-strong); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--accent); background: rgba(139,92,246,.1); }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .menu-toggle { display: none; background: none; border: none; color: var(--text); cursor: pointer; padding: 4px; }
+
+    /* Hero */
+    .hero { padding: 92px 0 64px; position: relative; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 52px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px;
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      font-size: .78rem; font-family: 'JetBrains Mono', monospace; color: var(--muted);
+      background: rgba(255,255,255,.03); margin-bottom: 26px;
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; box-shadow: 0 0 12px var(--green); } 50% { opacity: .5; box-shadow: 0 0 3px var(--green); } }
+
+    h1 { font-size: clamp(2.5rem, 5.4vw, 4.2rem); font-weight: 900; line-height: 1.05; letter-spacing: -2.2px; margin-bottom: 22px; }
+    .grad { background: linear-gradient(120deg, #a78bfa 5%, var(--accent-2) 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p.lead { color: var(--muted); font-size: 1.12rem; max-width: 520px; margin-bottom: 34px; }
+    .hero-stats { display: flex; gap: 38px; margin-top: 46px; flex-wrap: wrap; }
+    .stat { border-left: 2px solid rgba(139,92,246,.45); padding-left: 14px; }
+    .stat .num { font-size: 1.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1px; }
+    .stat .lbl { color: var(--muted); font-size: .8rem; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Shared window chrome */
+    .window {
+      background: rgba(11, 11, 18, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 40px 90px -25px rgba(0,0,0,.8), 0 0 60px -30px rgba(139,92,246,.45), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .win-bar {
+      display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(30,30,44,.9), rgba(18,18,28,.9));
+      border-bottom: 1px solid var(--border);
+    }
+    .win-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+    .d-red { background: #ff5f57; box-shadow: 0 0 8px rgba(255,95,87,.4); }
+    .d-yellow { background: #febc2e; box-shadow: 0 0 8px rgba(254,188,46,.4); }
+    .d-green { background: #28c840; box-shadow: 0 0 8px rgba(40,200,64,.4); }
+    .win-title { margin-left: 10px; color: var(--muted); font-size: .78rem; font-family: 'JetBrains Mono', monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .win-badge { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: .68rem; color: var(--green); border: 1px solid rgba(61,220,132,.3); background: rgba(61,220,132,.08); padding: 2px 8px; border-radius: 6px; flex-shrink: 0; }
+
+    /* Hero terminal — scrollbar */
+    .term-body {
+      padding: 20px 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .84rem; line-height: 1.85;
+      height: 330px;
+      overflow-y: auto; overflow-x: auto;
+      scrollbar-width: thin; scrollbar-color: #3a3a52 transparent;
+    }
+    .term-body::-webkit-scrollbar { width: 7px; height: 7px; }
+    .term-body::-webkit-scrollbar-thumb { background: #33334a; border-radius: 4px; }
+    .term-body::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    .term-line { white-space: pre; }
+    .c-prompt { color: var(--accent-2); }
+    .c-cmd { color: var(--text); }
+    .c-comment { color: #666880; }
+    .c-str { color: var(--green); }
+    .c-key { color: #a78bfa; }
+    .c-num { color: #fbbf24; }
+    .cursor { display: inline-block; width: 8px; height: 15px; background: var(--accent-2); animation: blink 1s steps(2,start) infinite; vertical-align: text-bottom; box-shadow: 0 0 8px var(--accent-2); }
+
+    /* Section base */
+    section { padding: 84px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 54px; }
+    .sec-tag { font-family: 'JetBrains Mono', monospace; color: var(--accent-2); font-size: .8rem; letter-spacing: 2.5px; margin-bottom: 14px; }
+    .sec-head h2 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); font-weight: 900; letter-spacing: -1.2px; }
+    .sec-head p { color: var(--muted); margin-top: 14px; font-size: 1.05rem; }
+
+    /* Cards */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 30px 26px; position: relative; overflow: hidden;
+      transition: transform .28s cubic-bezier(.2,.8,.2,1), border-color .28s, box-shadow .28s;
+    }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent); opacity: 0; transition: opacity .3s; }
+    .card::after { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(139,92,246,.16), transparent 70%); top: -80px; right: -80px; opacity: 0; transition: opacity .3s; }
+    .card:hover { transform: translateY(-7px); border-color: rgba(139,92,246,.4); box-shadow: 0 24px 60px -22px rgba(0,0,0,.8), 0 0 40px -20px rgba(139,92,246,.5); }
+    .card:hover::before, .card:hover::after { opacity: 1; }
+    .card .icon {
+      width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(139,92,246,.2), rgba(34,211,238,.1));
+      border: 1px solid rgba(139,92,246,.3); margin-bottom: 20px; font-size: 1.5rem;
+    }
+    .card h3 { font-size: 1.18rem; margin-bottom: 10px; font-weight: 700; }
+    .card p { color: var(--muted); font-size: .94rem; }
+
+    /* Project highlight */
+    .highlight {
+      background: linear-gradient(135deg, rgba(24,20,44,.85), rgba(14,16,28,.85));
+      border: 1px solid var(--border-strong); border-radius: 24px; padding: 50px;
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 30px 80px -30px rgba(0,0,0,.8);
+    }
+    .highlight::before { content: ""; position: absolute; width: 380px; height: 380px; right: -120px; top: -120px; background: radial-gradient(circle, rgba(145,70,255,.3), transparent 70%); pointer-events: none; }
+    .highlight .label { font-family: 'JetBrains Mono', monospace; color: var(--accent-2); font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+    .highlight h3 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; letter-spacing: -.6px; margin-bottom: 16px; }
+    .highlight p { color: var(--muted); margin-bottom: 26px; }
+    .feat-list { list-style: none; display: grid; gap: 14px; margin-bottom: 30px; }
+    .feat-list li { display: flex; align-items: flex-start; gap: 12px; font-size: .96rem; }
+    .feat-list .check { color: var(--green); flex-shrink: 0; font-weight: 700; }
+
+    .streamer-card {
+      background: rgba(9, 9, 16, .85); border: 1px solid rgba(145,70,255,.35);
+      border-radius: 20px; padding: 34px 28px; text-align: center; position: relative;
+      box-shadow: 0 0 50px -20px rgba(145,70,255,.5);
+    }
+    .avatar {
+      width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 18px;
+      background: linear-gradient(135deg, var(--twitch), var(--accent-2));
+      display: grid; place-items: center; font-size: 2.2rem; font-weight: 900; color: #fff;
+      box-shadow: 0 0 35px -5px rgba(145,70,255,.8);
+      border: 3px solid rgba(255,255,255,.12);
+    }
+    .streamer-card .handle { font-family: 'JetBrains Mono', monospace; color: #fff; font-size: 1.08rem; font-weight: 700; }
+    .streamer-card .role { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+    .live-badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 14px; background: rgba(145,70,255,.15); border: 1px solid rgba(145,70,255,.45); border-radius: 999px; font-size: .78rem; color: #c4a6ff; font-family: 'JetBrains Mono', monospace; }
+    .live-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--twitch); animation: pulse 1.5s infinite; }
+    .twitch-link { display: inline-flex; margin-top: 24px; }
+
+    /* Tech stack */
+    .tech-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .tech {
+      padding: 11px 20px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; font-family: 'JetBrains Mono', monospace; font-size: .88rem;
+      color: var(--muted); transition: all .2s;
+    }
+    .tech:hover { color: #fff; border-color: var(--accent); background: rgba(139,92,246,.12); transform: translateY(-3px); box-shadow: 0 10px 24px -12px var(--accent); }
+
+    /* Code editor section */
+    .editor-wrap { max-width: 980px; margin: 0 auto; }
+    .editor-body { display: grid; grid-template-columns: 56px 1fr; font-family: 'JetBrains Mono', monospace; font-size: .86rem; line-height: 1.75; min-height: 420px; background: #0b0b13; }
+    .gutter {
+      padding: 20px 12px 20px 0; text-align: right; color: #434359;
+      background: #0a0a11; border-right: 1px solid var(--border);
+      user-select: none; white-space: pre;
+    }
+    .code-area { padding: 20px 24px; overflow-x: auto; white-space: pre; }
+    .tok-kw { color: #c792ea; }
+    .tok-fn { color: #82aaff; }
+    .tok-str { color: #c3e88d; }
+    .tok-num { color: #f78c6c; }
+    .tok-cm { color: #546178; font-style: italic; }
+    .tok-cls { color: #ffcb6b; }
+    .tok-op { color: #89ddff; }
+    .tok-var { color: #f07178; }
+    .editor-cursor { display: inline-block; width: 8px; height: 16px; background: var(--accent-2); animation: blink 1s steps(2,start) infinite; vertical-align: text-bottom; box-shadow: 0 0 8px var(--accent-2); }
+    .editor-tabs { display: flex; gap: 0; align-items: stretch; background: rgba(18,18,28,.95); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tab { padding: 10px 18px; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--muted); border-right: 1px solid var(--border); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .tab.active { background: #0b0b13; color: #fff; box-shadow: inset 0 2px 0 var(--accent); }
+    .tab .tdot { width: 7px; height: 7px; border-radius: 50%; }
+    .editor-status {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 9px 16px; background: linear-gradient(90deg, var(--accent), #6d28d9);
+      font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: #fff;
+    }
+    .editor-status span { opacity: .92; }
+
+    /* Contact */
+    .cta {
+      text-align: center; padding: 64px 40px; border-radius: 24px;
+      background: linear-gradient(135deg, rgba(139,92,246,.14), rgba(34,211,238,.08));
+      border: 1px solid var(--border-strong); position: relative; overflow: hidden;
+    }
+    .cta::before { content: ""; position: absolute; width: 400px; height: 400px; left: 50%; top: -280px; transform: translateX(-50%); background: radial-gradient(circle, rgba(139,92,246,.3), transparent 70%); pointer-events: none; }
+    .cta h2 { font-size: clamp(1.9rem, 4.2vw, 2.8rem); font-weight: 900; letter-spacing: -1px; margin-bottom: 16px; position: relative; }
+    .cta p { color: var(--muted); max-width: 560px; margin: 0 auto 30px; font-size: 1.05rem; position: relative; }
+    .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 40px 0 44px; margin-top: 30px; background: rgba(7,7,12,.6); }
+    .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: .88rem; }
+    .foot .logo { font-size: .95rem; }
+    .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
+    .foot-links a:hover { color: var(--text); }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .highlight { grid-template-columns: 1fr; }
+      .hero { padding: 56px 0 40px; }
+      .highlight { padding: 32px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; position: absolute; top: 70px; left: 0; right: 0;
+        flex-direction: column; align-items: flex-start; gap: 16px;
+        background: rgba(12,12,20,.97); border-bottom: 1px solid var(--border);
+        padding: 22px 24px; backdrop-filter: blur(18px);
+      }
+      .menu-toggle { display: block; }
+      .editor-body { grid-template-columns: 42px 1fr; font-size: .76rem; }
+      .code-area { padding: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .blink, .cursor, .editor-cursor, .pill .dot, .live-badge .dot { animation: none !important; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .card, .btn, .tech { transition: none; }
+    }
+    /* Lite-Modus für schwache Geräte: keine Backdrop-Filter, keine großen Schatten */
+    .lite header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(7,7,12,.94); }
+    .lite .bg-fx { display: none; }
+    .lite .card, .lite .window, .lite .highlight, .lite .streamer-card { box-shadow: 0 8px 24px -12px rgba(0,0,0,.6); }
+    .lite .card:hover { transform: none; box-shadow: none; }
+    .lite .card::after, .lite .highlight::before, .lite .cta::before { display: none; }
+    .lite .hero, .lite .highlight, .lite .cta, .lite .streamer-card { }
+    .lite .avatar, .lite .btn-primary, .lite .btn-twitch { box-shadow: none; }
+    .lite .btn-primary:hover, .lite .btn-twitch:hover, .lite .btn-ghost:hover, .lite .tech:hover { transform: none; }
+  </style>
+</head>
+<body>
+  <div id="progress"></div>
+  <div class="bg-fx"><div class="bg-grid"></div><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="logo"><span class="bracket">&lt;</span>404notfound<span class="bracket">/&gt;</span><span class="blink"></span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#was">Was ich mache</a>
+        <a href="#projekt">Projekt</a>
+        <a href="#stack">Stack</a>
+        <a href="#code">Code</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menü">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="pill"><span class="dot"></span> Developer · Discord · Automation</span>
+          <h1>Websites, <span class="grad">Discord-Bots</span> &amp; <span class="grad">Backends</span>.</h1>
+          <p class="lead">Full-Stack-Entwickler mit Fokus auf Automationen und Community-Tools. Hier siehst du, woran ich arbeite.</p>
+          <div class="hero-stats">
+            <div class="stat"><div class="num grad">24/7</div><div class="lbl">Bot-Uptime</div></div>
+            <div class="stat"><div class="num grad">Node.js</div><div class="lbl">&amp; discord.js</div></div>
+            <div class="stat"><div class="num grad">&infin;</div><div class="lbl">Automationen</div></div>
+          </div>
+        </div>
+
+        <div class="window">
+          <div class="win-bar">
+            <span class="win-dot d-red"></span><span class="win-dot d-yellow"></span><span class="win-dot d-green"></span>
+            <span class="win-title">dev@404notfound: ~/projects — bash</span>
+            <span class="win-badge">● live</span>
+          </div>
+          <div class="term-body" id="terminal" aria-live="off" title="Scrollbar für Verlauf"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WAS ICH MACHE -->
+    <section id="was">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">// 01 — Fokus</div>
+          <h2>Was ich mache</h2>
+          <p>Meine Schwerpunkte und womit ich meine Zeit verbringe.</p>
+        </div>
+        <div class="cards">
+          <div class="card reveal"><div class="icon">🌐</div><h3>Website-Entwicklung</h3><p>Moderne, schnelle und responsive Websites — vom Landingpage-Design bis zur dynamischen Web-App.</p></div>
+          <div class="card reveal"><div class="icon">🤖</div><h3>Discord-Bots</h3><p>Bots für Moderation, Rollen, Tickets, Giveaways und alles, was eine Community braucht.</p></div>
+          <div class="card reveal"><div class="icon">⚙️</div><h3>Backend-Entwicklung</h3><p>Stabile APIs, Datenbanken und Server-Logik, die auch unter Last zuverlässig laufen.</p></div>
+          <div class="card reveal"><div class="icon">⚡</div><h3>Automationen</h3><p>Wiederkehrende Abläufe automatisieren — von Benachrichtigungen bis zu komplexen Workflows.</p></div>
+          <div class="card reveal"><div class="icon">🛡️</div><h3>Community-Moderation</h3><p>Aktive Betreuung und Moderation von Discord-Servern.</p></div>
+          <div class="card reveal"><div class="icon">🔗</div><h3>Integrationen</h3><p>Twitch, YouTube, APIs &amp; Webhooks sauber verbunden — alles greift nahtlos ineinander.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJEKT -->
+    <section id="projekt">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">// 02 — Projekt</div>
+          <h2>Aktuelles Projekt</h2>
+          <p>Discord, Moderation &amp; Automationen für einen Streamer.</p>
+        </div>
+        <div class="highlight reveal">
+          <div>
+            <div class="label">Laufende Kooperation</div>
+            <h3>Discord &amp; Automationen für alex_auf_tour</h3>
+            <p>Für den Streamer <strong>alex_auf_tour</strong> entwickle und betreue ich den kompletten Discord-Server — von der technischen Basis bis zur täglichen Moderation.</p>
+            <ul class="feat-list">
+              <li><span class="check">✓</span> Kompletter Aufbau &amp; Entwicklung des Discord-Servers</li>
+              <li><span class="check">✓</span> Aktive Moderation der Community</li>
+              <li><span class="check">✓</span> Maßgeschneiderte Bots &amp; Automationen</li>
+              <li><span class="check">✓</span> Stream- &amp; Plattform-Integrationen</li>
+            </ul>
+            <a href="https://www.twitch.tv/alex_auf_tour" target="_blank" rel="noopener noreferrer" class="btn btn-twitch">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.265 2L2 6.5v14.5h5.25V24h3l3-3h4.5L22 16.5V2H4.265zm15.985 13.5l-3 3h-4.5l-3 3v-3H5.25V3.5h14.5l.5 1v11zM15 7v6h-2V7h2zm-5 0v6H8V7h2z"/></svg>
+              Auf Twitch ansehen
+            </a>
+          </div>
+          <div class="streamer-card">
+            <div class="avatar">A</div>
+            <div class="handle">@alex_auf_tour</div>
+            <div class="role">Streamer &amp; Content Creator</div>
+            <div class="live-badge"><span class="dot"></span> Projekt aktiv</div>
+            <a href="https://www.twitch.tv/alex_auf_tour" target="_blank" rel="noopener noreferrer" class="btn btn-twitch twitch-link">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.265 2L2 6.5v14.5h5.25V24h3l3-3h4.5L22 16.5V2H4.265zm15.985 13.5l-3 3h-4.5l-3 3v-3H5.25V3.5h14.5l.5 1v11zM15 7v6h-2V7h2zm-5 0v6H8V7h2z"/></svg>
+              twitch.tv/alex_auf_tour
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section id="stack">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">// 03 — Stack</div>
+          <h2>Womit ich arbeite</h2>
+          <p>Die Tools und Technologien hinter meinen Projekten.</p>
+        </div>
+        <div class="tech-grid reveal">
+          <span class="tech">JavaScript</span><span class="tech">TypeScript</span><span class="tech">Node.js</span>
+          <span class="tech">discord.js</span><span class="tech">Python</span><span class="tech">React</span>
+          <span class="tech">HTML / CSS</span><span class="tech">REST APIs</span><span class="tech">MongoDB</span>
+          <span class="tech">PostgreSQL</span><span class="tech">Docker</span><span class="tech">Linux</span>
+          <span class="tech">Git</span><span class="tech">Webhooks</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CODE EDITOR -->
+    <section id="code">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <div class="sec-tag">// 04 — Editor</div>
+          <h2>Im Code</h2>
+          <p>Ein Blick in die Art, wie ich Systeme baue.</p>
+        </div>
+        <div class="editor-wrap reveal">
+          <div class="window">
+            <div class="win-bar">
+              <span class="win-dot d-red"></span><span class="win-dot d-yellow"></span><span class="win-dot d-green"></span>
+              <span class="win-title">404notfound — Visual Studio Code</span>
+              <span class="win-badge">● TypeScript</span>
+            </div>
+            <div class="editor-tabs">
+              <div class="tab active"><span class="tdot" style="background:#4fc1ff"></span> automation.ts</div>
+              <div class="tab"><span class="tdot" style="background:#c586c0"></span> bot.ts</div>
+              <div class="tab"><span class="tdot" style="background:#e5c07b"></span> server.ts</div>
+              <div class="tab"><span class="tdot" style="background:#98c379"></span> package.json</div>
+            </div>
+            <div class="editor-body">
+              <div class="gutter" id="gutter"></div>
+              <div class="code-area" id="codeArea"></div>
+            </div>
+            <div class="editor-status">
+              <span>&#9679; main* &nbsp;|&nbsp; 0 Fehler &nbsp;|&nbsp; UTF-8</span>
+              <span id="statusLine">Ln 1, Col 1</span>
+              <span>TypeScript &nbsp;|&nbsp; 404notfound-dev.de</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section id="kontakt">
+      <div class="wrap">
+        <div class="cta reveal">
+          <h2>Kontakt</h2>
+          <p>Bei Fragen erreichst du mich hier direkt.</p>
+          <div class="cta-actions">
+            <a href="mailto:kontakt@404notfound-dev.de" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              kontakt@404notfound-dev.de
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <a href="#top" class="logo"><span class="bracket">&lt;</span>404notfound<span class="bracket">/&gt;</span></a>
+      <div class="foot-links">
+        <a href="#was">Was ich mache</a>
+        <a href="#projekt">Projekt</a>
+        <a href="#stack">Stack</a>
+        <a href="#code">Code</a>
+        <a href="#kontakt">Kontakt</a>
+      </div>
+      <div>&copy; <span id="year"></span> 404notfound-dev.de</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Lite-Modus für schwache Geräte (wenig Kerne / RAM oder reduzierte Bewegung)
+    const isLowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+                     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+                     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isLowEnd) document.documentElement.classList.add('lite');
+
+    // Scroll progress — via requestAnimationFrame gedrosselt
+    let scrollTicking = false;
+    const progressBar = document.getElementById('progress');
+    function updateProgress() {
+      const h = document.documentElement;
+      progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+      scrollTicking = false;
+    }
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(updateProgress); }
+    }, { passive: true });
+
+    // Mobile menu
+    const toggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    // Reveal on scroll
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* ---------- Hero Terminal: endlos, scrollbar ---------- */
+    const term = document.getElementById('terminal');
+    const bootLines = [
+      '<span class="c-comment"># 404notfound.dev — session gestartet</span>',
+      '<span class="c-prompt">$</span> <span class="c-cmd">whoami</span>',
+      '<span class="c-str">Full-Stack Developer &amp; Discord Engineer</span>',
+      '<span class="c-prompt">$</span> <span class="c-cmd">cat skills.json</span>',
+      '{ <span class="c-key">"web"</span>: <span class="c-str">"modern"</span>, <span class="c-key">"bots"</span>: <span class="c-str">"discord.js"</span>, <span class="c-key">"automation"</span>: <span class="c-str">"24/7"</span> }',
+      '<span class="c-prompt">$</span> <span class="c-cmd">tail -f alex_auf_tour.log</span>',
+    ];
+    const livePool = [
+      '<span class="c-comment">[live] alex_auf_tour online → Discord-Event ausgelöst</span>',
+      '<span class="c-comment">[live] 12 neue Member → Rollen automatisch vergeben</span>',
+      '<span class="c-str">[ok] Bot-Uptime: 99.98% ✓</span>',
+      '<span class="c-prompt">$</span> <span class="c-cmd">git commit -m "feat: neuer Bot-Befehl"</span>',
+      '<span class="c-str">main → deployed ✓</span>',
+      '<span class="c-comment">[live] Stream-Reminder an <span class="c-num">1.204</span> Member gesendet</span>',
+      '<span class="c-prompt">$</span> <span class="c-cmd">status --all</span>',
+      '<span class="c-str">all systems operational ✓</span>',
+      '<span class="c-comment">[automation] Clip-Upload → Discord-Embed erledigt</span>',
+      '<span class="c-prompt">$</span> <span class="c-cmd">uptime</span>',
+      '<span class="c-str">bot: 24/7 online, 0 crashes</span>',
+      '<span class="c-comment">[live] neue Zuschauer → Willkommens-Nachricht</span>',
+      '<span class="c-prompt">$</span> <span class="c-cmd">npm run build</span>',
+      '<span class="c-str">build complete in <span class="c-num">1.2s</span> ✓</span>',
+      '<span class="c-comment">[automation] Twitch-Webhook → Rollen-Sync</span>',
+    ];
+    let bootIdx = 0, poolIdx = 0, userScrolled = false;
+
+    term.addEventListener('scroll', () => {
+      userScrolled = term.scrollTop + term.clientHeight < term.scrollHeight - 24;
+    });
+    term.addEventListener('mouseenter', () => { userScrolled = true; });
+    term.addEventListener('mouseleave', () => { userScrolled = false; });
+    term.addEventListener('wheel', () => { userScrolled = true; }, { passive: true });
+
+    const MAX_TERM_LINES = 120; // begrenzt DOM-Wachstum → kein Speicher-Fresser über Stunden
+    function appendTerm(html) {
+      const div = document.createElement('div');
+      div.className = 'term-line';
+      div.innerHTML = html;
+      term.appendChild(div);
+      while (term.children.length > MAX_TERM_LINES) term.removeChild(term.firstChild);
+      if (!userScrolled) term.scrollTop = term.scrollHeight; // Verlauf bleibt scrollbar
+    }
+    function termTick() {
+      // Im Lite-Modus & unsichtbar: nur Zeitplan fortsetzen, nichts ins DOM schreiben
+      if (termVisible && !document.hidden) {
+        if (bootIdx < bootLines.length) {
+          appendTerm(bootLines[bootIdx++]);
+        } else {
+          appendTerm(livePool[poolIdx % livePool.length]);
+          poolIdx++;
+        }
+      }
+      setTimeout(termTick, (isLowEnd ? 1400 : 800) + Math.random() * 700);
+    }
+    // Terminal nur laufen lassen, wenn es sichtbar ist
+    let termVisible = true;
+    const termObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => { termVisible = e.isIntersecting; });
+    }, { threshold: 0 });
+    termObserver.observe(term);
+    window.addEventListener('load', () => setTimeout(termTick, 250));
+
+    /* ---------- Code Editor: Live-Typing ---------- */
+    // Jede Zeile = Liste von [cssKlasse, text]-Tokens (leere Klasse = normal)
+    const codeLines = [
+      [['tok-cm', '// 404notfound.dev — Discord & Stream Automation']],
+      [['tok-kw', 'import'], ['', ' { '], ['tok-cls', 'Client'], ['', ', '], ['tok-cls', 'GatewayIntentBits'], ['', ' } '], ['tok-kw', 'from'], ['', ' '], ['tok-str', "'discord.js'"], ['', ';']],
+      [['tok-kw', 'import'], ['', ' { '], ['tok-cls', 'TwitchWebhook'], ['', ' } '], ['tok-kw', 'from'], ['', ' '], ['tok-str', "'@404/stream-sync'"], ['', ';']],
+      [],
+      [['tok-kw', 'const'], ['', ' client = '], ['tok-kw', 'new'], ['', ' '], ['tok-cls', 'Client'], ['', '({']],
+      [['', '  intents: ['], ['tok-cls', 'GatewayIntentBits'], ['', '.Guilds, '], ['tok-cls', 'GatewayIntentBits'], ['', '.GuildMembers]']],
+      [['', '});']],
+      [],
+      [['tok-cm', '// Wenn alex_auf_tour live geht: Rolle zuweisen & Announce']],
+      [['', 'client.'], ['tok-fn', 'on'], ['', '('], ['tok-str', "'ready'"], ['', ', '], ['tok-kw', 'async'], ['', ' () => {']],
+      [['', '  '], ['tok-kw', 'const'], ['', ' guild = '], ['tok-kw', 'await'], ['', ' client.guilds.'], ['tok-fn', 'fetch'], ['', '('], ['tok-str', "'alex_auf_tour'"], ['', ');']],
+      [['', '  '], ['tok-kw', 'const'], ['', ' webhook = '], ['tok-kw', 'new'], ['', ' '], ['tok-cls', 'TwitchWebhook'], ['', '({']],
+      [['', '    channel: '], ['tok-str', "'alex_auf_tour'"], ['', ',']],
+      [['', '    onLive: '], ['tok-kw', 'async'], ['', ' (stream) => {']],
+      [['', '      '], ['tok-kw', 'await'], ['', ' guild.roles.'], ['tok-fn', 'grant'], ['', '('], ['tok-str', "'live-subs'"], ['', ');']],
+      [['', '      '], ['tok-kw', 'await'], ['', ' guild.channels.'], ['tok-fn', 'announce'], ['', '(']],
+      [['', '        `🔴 ${stream.title} ist jetzt live!`']],
+      [['', '      );']],
+      [['', '    }']],
+      [['', '  });']],
+      [['', '  webhook.'], ['tok-fn', 'start'], ['', '();']],
+      [['', '  console.'], ['tok-fn', 'log'], ['', '('], ['tok-str', "'[404] Automation aktiv ✓'"], ['', ');']],
+      [['', '});']],
+      [],
+      [['', 'client.'], ['tok-fn', 'login'], ['', '(process.env.'], ['tok-var', 'DISCORD_TOKEN'], ['', ');']],
+    ];
+
+    const codeArea = document.getElementById('codeArea');
+    const gutter = document.getElementById('gutter');
+    const statusLine = document.getElementById('statusLine');
+
+    // Gesamtzeichenzahl über alle Tokens
+    const linePlain = codeLines.map(tokens => tokens.map(t => t[1]).join(''));
+    const lineLengths = linePlain.map(l => l.length);
+    const totalChars = lineLengths.reduce((a, b) => a + b + 1, 0);
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderCode(shown) {
+      let html = '';
+      let remaining = shown;
+      let linesRendered = 0;
+      let lastLineCol = 1;
+
+      for (let i = 0; i < codeLines.length && remaining > 0; i++) {
+        const tokens = codeLines[i];
+        const plainLen = lineLengths[i];
+        const take = Math.min(remaining, plainLen);
+        let used = 0;
+        let lineHtml = '';
+
+        for (const [cls, text] of tokens) {
+          if (used >= take) break;
+          const slice = text.slice(0, take - used);
+          lineHtml += cls ? '<span class="' + cls + '">' + escapeHtml(slice) + '</span>' : escapeHtml(slice);
+          used += slice.length;
+        }
+
+        if (take < plainLen) {
+          // Cursor mitten in der Zeile
+          html += lineHtml + '<span class="editor-cursor"></span>';
+          linesRendered++;
+          lastLineCol = take + 1;
+          remaining = 0;
+          break;
+        } else {
+          html += lineHtml;
+          linesRendered++;
+          lastLineCol = plainLen + 1;
+          remaining -= plainLen;
+          if (remaining > 0) {
+            html += '\n';
+            remaining -= 1; // Zeilenumbruch zählt als 1 Zeichen
+          }
+        }
+      }
+
+      if (remaining <= 0 && shown < totalChars) html += '<span class="editor-cursor"></span>';
+
+      codeArea.innerHTML = html;
+      gutter.textContent = Array.from({ length: Math.max(linesRendered, 1) }, (_, i) => i + 1).join('\n');
+      statusLine.textContent = 'Ln ' + Math.max(linesRendered, 1) + ', Col ' + lastLineCol;
+    }
+
+    let shownChars = 0;
+    function typeCode() {
+      if (document.hidden) { setTimeout(typeCode, 500); return; } // Tab inaktiv → Pause
+      if (shownChars <= totalChars) {
+        renderCode(shownChars);
+        // Im Lite-Modus größere Schritte + längere Pausen → weniger Layout-Berechnungen
+        shownChars += isLowEnd ? 6 : 2;
+        setTimeout(typeCode, isLowEnd ? 60 : 20);
+      } else {
+        renderCode(totalChars);
+      }
+    }
+
+    const codeObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(e => { if (e.isIntersecting) { obs.disconnect(); typeCode(); } });
+    }, { threshold: 0.15 });
+    codeObserver.observe(document.getElementById('codeArea'));
+  </script>
+</body>
+</html>
